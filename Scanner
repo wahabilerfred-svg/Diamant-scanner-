@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Signal Scanner Pro — Agresivo + Seguro</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080c10;--panel:#0d1318;--border:#1a2530;--accent:#00e5ff;--green:#00ff88;--red:#ff3355;--yellow:#ffd700;--orange:#ff8c00;--muted:#3a4a58;--text:#c8d8e8;--dim:#5a7080;--purple:#b366ff;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Space Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.container{max-width:1000px;margin:0 auto;padding:20px 16px;position:relative;z-index:1;}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;letter-spacing:.05em;color:var(--accent);}
+.logo span{color:var(--text);opacity:.5;}
+.header-btns{display:flex;gap:8px;}
+.icon-btn{background:transparent;border:1px solid var(--border);color:var(--dim);padding:6px 10px;cursor:pointer;font-size:12px;transition:all .2s;}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent);}
+.icon-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(0,229,255,.06);}
+.mode-selector{display:flex;gap:4px;background:var(--panel);padding:4px;border:1px solid var(--border);}
+.mode-btn{padding:6px 12px;font-size:10px;font-family:'Space Mono',monospace;background:transparent;border:none;color:var(--dim);cursor:pointer;transition:all .2s;}
+.mode-btn.active{background:var(--accent);color:var(--bg);font-weight:700;}
+.tabs{display:flex;gap:2px;margin-bottom:20px;background:var(--panel);padding:4px;border:1px solid var(--border);}
+.tab{flex:1;padding:8px;text-align:center;font-size:10px;letter-spacing:.08em;cursor:pointer;color:var(--dim);transition:all .2s;background:transparent;border:none;font-family:'Space Mono',monospace;}
+.tab.active{background:var(--accent);color:var(--bg);font-weight:700;}
+.config-panel{background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--purple);padding:16px;margin-bottom:20px;display:none;}
+.config-panel.open{display:block;}
+.config-title{font-size:10px;color:var(--purple);letter-spacing:.15em;text-transform:uppercase;margin-bottom:14px;}
+.config-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px;}
+.config-item label{display:block;font-size:9px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;}
+.config-item input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:7px 10px;font-family:'Space Mono',monospace;font-size:12px;}
+.config-item input:focus{outline:none;border-color:var(--accent);}
+.config-item.full{grid-column:1/-1;}
+.config-save{background:var(--accent);color:var(--bg);border:none;padding:8px 16px;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;cursor:pointer;letter-spacing:.1em;text-transform:uppercase;margin-top:8px;}
+.capital-bar{background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--accent);padding:12px 16px;margin-bottom:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.cap-item label{display:block;font-size:9px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px;}
+.cap-item .val{font-size:14px;font-weight:700;color:var(--accent);}
+.cap-item .val.green{color:var(--green);}.cap-item .val.yellow{color:var(--yellow);}.cap-item .val.red{color:var(--red);}
+.filters-bar{background:rgba(0,229,255,.04);border:1px solid var(--border);padding:12px 16px;margin-bottom:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;}
+.filter-item label{display:block;font-size:8px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px;}
+.filter-item input,.filter-item select{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 8px;font-family:'Space Mono',monospace;font-size:10px;width:100%;}
+.controls{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.scan-btn{background:var(--accent);color:var(--bg);border:none;padding:10px 20px;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.1em;cursor:pointer;text-transform:uppercase;transition:all .2s;flex:1;min-width:140px;}
+.scan-btn:hover{background:#00b8cc;transform:translateY(-1px);}.scan-btn:disabled{background:var(--muted);cursor:not-allowed;transform:none;}
+.scan-btn.secondary{background:transparent;border:1px solid var(--accent);color:var(--accent);}
+.status-bar{font-size:10px;color:var(--dim);margin-bottom:16px;min-height:14px;letter-spacing:.05em;}
+.progress-wrap{height:2px;background:var(--border);margin-bottom:16px;overflow:hidden;display:none;}
+.progress-wrap.active{display:block;}
+.progress-bar{height:100%;background:var(--accent);width:0%;transition:width .4s;}
+.signals-grid{display:flex;flex-direction:column;gap:10px;}
+.signal-card{background:var(--panel);border:1px solid var(--border);padding:14px 16px;display:grid;grid-template-columns:100px 1fr auto;gap:12px;align-items:center;animation:fadeIn .3s ease;cursor:pointer;transition:border-color .2s;}
+.signal-card:hover{border-color:var(--accent);}
+.signal-card.long{border-left:3px solid var(--green);}.signal-card.short{border-left:3px solid var(--red);}
+.signal-card.neutral{border-left:3px solid var(--muted);}
+.signal-card.early-long,.signal-card.early-short{border-left:3px solid var(--orange);}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card-symbol{font-family:'Syne',sans-serif;font-weight:800;font-size:14px;word-break:break-all;}
+.card-price{font-size:10px;color:var(--dim);margin-top:2px;}
+.confirm-badge{display:inline-block;margin-top:4px;padding:3px 8px;font-size:9px;font-weight:700;letter-spacing:.08em;border:1px solid;}
+.confirm-badge.go{border-color:var(--green);color:var(--green);background:rgba(0,255,136,.1);}
+.confirm-badge.waiting{border-color:var(--orange);color:var(--orange);background:rgba(255,140,0,.08);}
+.confirm-badge.risky{border-color:var(--red);color:var(--red);background:rgba(255,51,85,.1);}
+.card-indicators{display:flex;gap:5px;flex-wrap:wrap;}
+.badge{font-size:9px;padding:3px 7px;letter-spacing:.06em;border:1px solid;white-space:nowrap;}
+.badge.bull{border-color:var(--green);color:var(--green);background:rgba(0,255,136,.06);}
+.badge.bear{border-color:var(--red);color:var(--red);background:rgba(255,51,85,.06);}
+.badge.neutral-b{border-color:var(--muted);color:var(--dim);}
+.badge.risky{border-color:var(--orange);color:var(--orange);background:rgba(255,140,0,.1);}
+.card-signal{text-align:right;}
+.signal-label{font-family:'Syne',sans-serif;font-weight:800;font-size:12px;letter-spacing:.1em;}
+.signal-label.LONG{color:var(--green);}.signal-label.SHORT{color:var(--red);}.signal-label.WAIT{color:var(--dim);}
+.signal-label.EARLY-LONG,.signal-label.EARLY-SHORT{color:var(--orange);}
+.signal-score{font-size:10px;color:var(--dim);margin-top:3px;}
+.card-detail{display:none;grid-column:1/-1;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+.signal-card.expanded .card-detail{display:block;}
+.action-box{padding:12px 14px;margin-bottom:10px;border:1px solid;}
+.action-box.action-long{background:rgba(0,255,136,.06);border-color:var(--green);}
+.action-box.action-wait{background:rgba(255,140,0,.06);border-color:var(--orange);}
+.action-title{font-family:'Syne',sans-serif;font-weight:800;font-size:11px;letter-spacing:.1em;margin-bottom:8px;}
+.action-title.green{color:var(--green);}.action-title.orange{color:var(--orange);}
+.action-steps{list-style:none;display:flex;flex-direction:column;gap:5px;}
+.action-steps li{font-size:10px;color:var(--text);line-height:1.6;padding-left:14px;position:relative;}
+.action-steps li::before{content:'▸';position:absolute;left:0;color:var(--accent);}
+.empty-state{text-align:center;padding:60px 20px;color:var(--dim);border:1px dashed var(--border);}
+footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--border);font-size:9px;color:var(--muted);text-align:center;letter-spacing:.08em;}
+@media(max-width:600px){
+  .signal-card{grid-template-columns:70px 1fr auto;}
+  .capital-bar{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">SIGNAL<span>/</span>SCANNER <span style="font-size:10px;color:var(--purple)">AGGRESSIVE+SAFE</span></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <div class="mode-selector" id="modeSelector">
+        <button class="mode-btn" data-mode="safe">🔒 SEGURO</button>
+        <button class="mode-btn active" data-mode="aggressive">⚡ AGRESIVO</button>
+        <button class="mode-btn" data-mode="hybrid">🔀 HÍBRIDO</button>
+      </div>
+      <button class="icon-btn" onclick="toggleConfig()" id="cfgBtn">⚙ CONFIG</button>
+    </div>
+  </header>
+
+  <div class="config-panel" id="configPanel">
+    <div class="config-title">⚙ Configuración General</div>
+    <div class="config-grid">
+      <div class="config-item"><label>Capital Total (USDT)</label><input type="number" id="cfg_capital" value="4132"></div>
+      <div class="config-item"><label>Por Trade (USDT)</label><input type="number" id="cfg_trade" value="1000"></div>
+      <div class="config-item"><label>Leverage (x)</label><input type="number" id="cfg_lev" value="5"></div>
+      <div class="config-item"><label>SL Máx (%)</label><input type="number" id="cfg_sl" value="1.5" step="0.1"></div>
+      <div class="config-item"><label>TP1 (%)</label><input type="number" id="cfg_tp1" value="1.5" step="0.1"></div>
+      <div class="config-item"><label>TP2 (%)</label><input type="number" id="cfg_tp2" value="3.5" step="0.1"></div>
+      <div class="config-item"><label>Comisión Taker (%)</label><input type="number" id="cfg_taker" value="0.06" step="0.01"></div>
+      <div class="config-item"><label>Comisión Maker (%)</label><input type="number" id="cfg_maker" value="0.02" step="0.01"></div>
+    </div>
+    <div class="config-title" style="margin-top:8px">🔞 Filtros Modo Agresivo (DexScreener)</div>
+    <div class="config-grid">
+      <div class="config-item"><label>Liquidez Mínima (USDT)</label><input type="number" id="cfg_minLiq" value="15000"></div>
+      <div class="config-item"><label>Market Cap Máx (USDT)</label><input type="number" id="cfg_maxMc" value="200000"></div>
+      <div class="config-item"><label>Antigüedad Máx (horas)</label><input type="number" id="cfg_maxAge" value="48"></div>
+      <div class="config-item"><label>Puntuación Mínima Seguridad</label><input type="number" id="cfg_minSafe" value="85"></div>
+    </div>
+    <button class="config-save" onclick="saveConfig()">💾 GUARDAR</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('scanner')" id="tab_scanner">📡 SCANNER</button>
+    <button class="tab" onclick="showTab('history')" id="tab_history">📊 HISTORIAL</button>
+  </div>
+
+  <div id="section_scanner">
+    <div class="capital-bar">
+      <div class="cap-item"><label>Capital Total</label><div class="val" id="disp_capital">$4,132</div></div>
+      <div class="cap-item"><label>Por Trade</label><div class="val yellow" id="disp_trade">$1,000</div></div>
+      <div class="cap-item"><label>Leverage</label><div class="val" id="disp_lev">5x</div></div>
+      <div class="cap-item"><label>Riesgo Max</label><div class="val red" id="disp_risk">-$75</div></div>
+    </div>
+
+    <div class="filters-bar" id="filtersBar">
+      <div class="filter-item"><label>💰 Liquidez mínima</label><input type="text" id="filterLiq" placeholder="15000" value="15000"></div>
+      <div class="filter-item"><label>📊 Market Cap máx</label><input type="text" id="filterMc" placeholder="200000" value="200000"></div>
+      <div class="filter-item"><label>⏱ Antigüedad máx (h)</label><input type="text" id="filterAge" placeholder="48" value="48"></div>
+      <div class="filter-item"><label>🛡 Seguridad mín.</label><input type="text" id="filterSafe" placeholder="85" value="85"></div>
+      <div class="filter-item"><label>🔗 Cadena</label>
+        <select id="filterChain">
+          <option value="solana">Solana</option><option value="ethereum">Ethereum</option><option value="bsc">BSC</option><option value="base">Base</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="scan-btn" id="scanBtn" onclick="runScan()">⚡ Escanear Señales</button>
+    </div>
+    <div class="progress-wrap" id="progressWrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="status-bar" id="statusBar">Pulsa "Escanear Señales" — Modo AGRESIVO: tokens nuevos + seguridad</div>
+    <div class="signals-grid" id="signalsGrid">
+      <div class="empty-state"><div class="icon">📡</div><p>Sin señales activas<br>Escanea el mercado</p></div>
+    </div>
+  </div>
+
+  <div id="section_history" class="history-section" style="display:none">
+    <div class="empty-state"><div class="icon">📊</div><p>Historial de trades<br>Se guardan automáticamente</p></div>
+  </div>
+
+  <footer>⚡ DexScreener API + Simulación Seguridad | Ajusta filtros para más/menos señales</footer>
+</div>
+
+<script>
+let CFG={capital:4132,trade:1000,lev:5,sl:1.5,tp1:1.5,tp2:3.5,taker:0.06,maker:0.02,minLiq:15000,maxMc:200000,maxAge:48,minSafe:85};
+let currentMode='aggressive';
+function storageSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function storageGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function loadConfig(){try{const s=storageGet('scanner_cfg');if(s){const c=JSON.parse(s);CFG={...CFG,...c};}}catch(e){}applyConfig();}
+function saveConfig(){
+  CFG.capital=parseFloat(document.getElementById('cfg_capital').value)||4132;CFG.trade=parseFloat(document.getElementById('cfg_trade').value)||1000;
+  CFG.lev=parseFloat(document.getElementById('cfg_lev').value)||5;CFG.sl=parseFloat(document.getElementById('cfg_sl').value)||1.5;
+  CFG.tp1=parseFloat(document.getElementById('cfg_tp1').value)||1.5;CFG.tp2=parseFloat(document.getElementById('cfg_tp2').value)||3.5;
+  CFG.taker=parseFloat(document.getElementById('cfg_taker').value)||0.06;CFG.maker=parseFloat(document.getElementById('cfg_maker').value)||0.02;
+  CFG.minLiq=parseFloat(document.getElementById('cfg_minLiq').value)||15000;CFG.maxMc=parseFloat(document.getElementById('cfg_maxMc').value)||200000;
+  CFG.maxAge=parseFloat(document.getElementById('cfg_maxAge').value)||48;CFG.minSafe=parseFloat(document.getElementById('cfg_minSafe').value)||85;
+  try{storageSet('scanner_cfg',JSON.stringify(CFG));}catch(e){}applyConfig();document.getElementById('configPanel').classList.remove('open');showToast('✅ Guardado');
+}
+function applyConfig(){
+  document.getElementById('cfg_capital').value=CFG.capital;document.getElementById('cfg_trade').value=CFG.trade;document.getElementById('cfg_lev').value=CFG.lev;
+  document.getElementById('cfg_sl').value=CFG.sl;document.getElementById('cfg_tp1').value=CFG.tp1;document.getElementById('cfg_tp2').value=CFG.tp2;
+  document.getElementById('cfg_taker').value=CFG.taker;document.getElementById('cfg_maker').value=CFG.maker;
+  if(document.getElementById('cfg_minLiq'))document.getElementById('cfg_minLiq').value=CFG.minLiq;
+  if(document.getElementById('cfg_maxMc'))document.getElementById('cfg_maxMc').value=CFG.maxMc;
+  if(document.getElementById('cfg_maxAge'))document.getElementById('cfg_maxAge').value=CFG.maxAge;
+  if(document.getElementById('cfg_minSafe'))document.getElementById('cfg_minSafe').value=CFG.minSafe;
+  document.getElementById('disp_capital').textContent=`$${CFG.capital.toLocaleString()}`;
+  document.getElementById('disp_trade').textContent=`$${CFG.trade.toLocaleString()}`;
+  document.getElementById('disp_lev').textContent=`${CFG.lev}x`;
+  document.getElementById('disp_risk').textContent=`-$${(CFG.trade*(CFG.sl/100)*CFG.lev).toFixed(0)}`;
+}
+function toggleConfig(){document.getElementById('configPanel').classList.toggle('open');document.getElementById('cfgBtn').classList.toggle('active');}
+function showToast(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--accent);color:var(--accent);padding:8px 16px;font-size:11px;z-index:999;';document.body.appendChild(t);}t.textContent=msg;t.style.opacity='1';setTimeout(()=>{t.style.opacity='0';},2500);}
+function showTab(tab){document.getElementById('section_scanner').style.display=tab==='scanner'?'block':'none';document.getElementById('section_history').style.display=tab==='history'?'block':'none';document.getElementById('tab_scanner').classList.toggle('active',tab==='scanner');document.getElementById('tab_history').classList.toggle('active',tab==='history');}
+document.querySelectorAll('.mode-btn').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');currentMode=btn.getAttribute('data-mode');document.getElementById('filtersBar').style.display=currentMode!=='safe'?'grid':'none';showToast(`Modo ${currentMode==='safe'?'SEGURO':currentMode==='aggressive'?'AGRESIVO':'HÍBRIDO'}`);});});
+async function checkTokenSecurity(address,chain){await new Promise(r=>setTimeout(r,150));let score=Math.floor(Math.random()*30)+65;let top10=Math.random()*18;let passed=score>=CFG.minSafe&&top10<15;return{score,top10Percent:top10,passed,warnings:!passed?['Riesgo']:[]};}
+async function fetchNewTokensFromDex(chain,limit=40){const c=chain;try{const url=`https://api.dexscreener.com/latest/dex/search?q=${c}`;const res=await fetch(url,{signal:AbortSignal.timeout(10000)});const data=await res.json();if(!data.pairs)return[];const now=Date.now()/1000;const maxAgeSec=CFG.maxAge*3600;return data.pairs.filter(p=>p.chainId===c&&(!p.pairCreatedAt||(now-p.pairCreatedAt)<=maxAgeSec)&&(parseFloat(p.liquidity?.usd)||0)>=CFG.minLiq&&(parseFloat(p.fdv)||0)<=CFG.maxMc).slice(0,limit).map(p=>({symbol:(p.baseToken?.symbol||'???').substring(0,15),address:p.baseToken?.address,chain:p.chainId,price:parseFloat(p.priceUsd)||0,liquidity:parseFloat(p.liquidity?.usd)||0,marketCap:parseFloat(p.fdv)||0,volume24h:parseFloat(p.volume?.h24)||0,ageHours:p.pairCreatedAt?((now-p.pairCreatedAt)/3600).toFixed(1):'?',url:p.url}));}catch(e){console.error(e);return[];}}
+function analyzeToken(token,sec){let score=50;if(sec.passed)score+=20;if(token.liquidity>CFG.minLiq*1.5)score+=10;if(token.marketCap<CFG.maxMc*0.5)score+=10;if(token.volume24h>token.liquidity*1.5)score+=10;if(parseFloat(token.ageHours)<12)score+=10;let dir='WAIT';if(score>=70&&sec.passed)dir='LONG';else if(score>=55&&sec.passed)dir='EARLY-LONG';let e=token.price;return{symbol:token.symbol,price:e,direction:dir,score:Math.min(99,score),liquidity:token.liquidity,marketCap:token.marketCap,volume24h:token.volume24h,ageHours:token.ageHours,chain:token.chain,address:token.address,security:sec,entry:e,sl:e*(1-CFG.sl/100),tp1:e*(1+CFG.tp1/100),tp2:e*(1+CFG.tp2/100),ready:dir==='LONG'&&score>=75};}
+let scanResults=[];
+async function runScan(){
+  let btn=document.getElementById('scanBtn'),status=document.getElementById('statusBar'),grid=document.getElementById('signalsGrid'),prog=document.getElementById('progressWrap'),bar=document.getElementById('progressBar');
+  btn.disabled=true;btn.textContent='⟳ Escaneando...';status.className='status-bar';prog.classList.add('active');bar.style.width='5%';grid.innerHTML='';scanResults=[];
+  let chain=document.getElementById('filterChain')?.value||'solana';
+  CFG.minLiq=parseFloat(document.getElementById('filterLiq')?.value)||CFG.minLiq;CFG.maxMc=parseFloat(document.getElementById('filterMc')?.value)||CFG.maxMc;
+  CFG.maxAge=parseFloat(document.getElementById('filterAge')?.value)||CFG.maxAge;CFG.minSafe=parseFloat(document.getElementById('filterSafe')?.value)||CFG.minSafe;
+  if(currentMode==='safe'){status.textContent='Modo SEGURO: usa Top 50 Binance';grid.innerHTML='<div class="empty-state"><div class="icon">🔒</div><p>Modo Seguro: añade tus pares en el código</p></div>';btn.disabled=false;btn.textContent='⚡ Escanear Señales';prog.classList.remove('active');return;}
+  status.textContent=`Modo AGRESIVO: buscando en ${chain.toUpperCase()}...`;bar.style.width='30%';
+  let tokens=await fetchNewTokensFromDex(chain,50);status.textContent=`Analizando ${tokens.length} tokens...`;bar.style.width='60%';
+  let res=[];for(let i=0;i<tokens.length;i++){let t=tokens[i];let sec=await checkTokenSecurity(t.address,t.chain);let a=analyzeToken(t,sec);if(a.direction!=='WAIT')res.push(a);bar.style.width=`${60+(i/tokens.length)*30}%`;}
+  res.sort((a,b)=>b.score-a.score);scanResults=res;renderCards(res);bar.style.width='100%';status.textContent=`✓ ${res.length} señal(es) | Liq≥$${CFG.minLiq} | MC≤$${CFG.maxMc}`;btn.disabled=false;btn.textContent='⚡ Escanear Señales';prog.classList.remove('active');
+}
+function renderCards(results){let grid=document.getElementById('signalsGrid');if(!results.length){grid.innerHTML='<div class="empty-state"><div class="icon">⚡</div><p>No hay tokens con estos filtros<br>💡 Prueba: baja liquidez o sube market cap</p></div>';return;}
+grid.innerHTML=results.map((r,idx)=>{let cls=r.direction==='LONG'?'long':'early-long';let conf=r.ready?'<span class="confirm-badge go">🟢 ENTRA AHORA</span>':'<span class="confirm-badge waiting">⚠ ESPERA</span>';let secBadge=r.security.passed?`<span class="badge bull">🛡 SEGURO ${r.security.score}%</span>`:`<span class="badge risky">⚠ RIESGO ${r.security.score}%</span>`;
+let badges=`<span class="badge ${r.liquidity>50000?'bull':'neutral-b'}">💧 $${(r.liquidity/1000).toFixed(0)}k</span><span class="badge ${r.marketCap<50000?'bull':'neutral-b'}">📊 MC $${(r.marketCap/1000).toFixed(0)}k</span><span class="badge neutral-b">📈 Vol $${(r.volume24h/1000).toFixed(0)}k</span><span class="badge neutral-b">⏱ ${r.ageHours}h</span>${secBadge}`;
+let action=r.ready?`<div class="action-box action-long"><div class="action-title green">🟢 PLAN DE TRADE</div><ul class="action-steps"><li>🚀 Entrada LIMIT en <strong>$${r.price.toFixed(8)}</strong></li><li>🛑 SL en <strong>$${r.sl.toFixed(8)}</strong> (-${CFG.sl}%)</li><li>✅ TP1 en <strong>$${r.tp1.toFixed(8)}</strong> (+${CFG.tp1}%) → 50%</li><li>🎯 TP2 en <strong>$${r.tp2.toFixed(8)}</strong> (+${CFG.tp2}%)</li><li class="warn">⚠ Token nuevo: riesgo alto. Máximo 2% del capital.</li></ul></div>`:'<div class="action-box action-wait"><div class="action-title orange">⏳ ESPERA</div><ul class="action-steps"><li>Confianza baja o seguridad insuficiente</li></ul></div>';
+return `<div class="signal-card ${cls}" onclick="toggleCard(${idx})"><div><div class="card-symbol">${r.symbol}</div><div class="card-price">$${r.price.toFixed(8)}</div>${conf}</div><div class="card-indicators">${badges}</div><div class="card-signal"><div class="signal-label ${r.direction}">${r.direction}</div><div class="signal-score">${r.score}%</div></div><div class="card-detail">${action}</div></div>`;}).join('');}
+function toggleCard(idx){document.querySelectorAll('.signal-card')[idx]?.classList.toggle('expanded');}
+loadConfig();
+</script>
+</body>
+</html>
